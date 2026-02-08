@@ -47,6 +47,7 @@
           animation: {
             'fade-in': 'fadeIn 1s ease-out forwards',
             'float': 'float 6s ease-in-out infinite',
+            'slide-down': 'slideDown 0.3s ease-out',
           },
           keyframes: {
             fadeIn: {
@@ -56,6 +57,10 @@
             float: {
               '0%, 100%': { transform: 'translateY(0)' },
               '50%': { transform: 'translateY(-10px)' },
+            },
+            slideDown: {
+              '0%': { opacity: '0', transform: 'translateY(-10px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
             }
           }
         }
@@ -85,9 +90,75 @@
       background: linear-gradient(135deg, #E8DCC2 0%, #d4f1f0 50%, #E8DCC2 100%);
       background-attachment: fixed;
     }
+    /* Mobile menu overlay */
+    .mobile-menu-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 109, 111, 0.95);
+      backdrop-filter: blur(10px);
+      z-index: 40;
+      display: none;
+    }
+    .mobile-menu-overlay.active {
+      display: block;
+      animation: fadeIn 0.3s ease-out;
+    }
+    /* Prevent body scroll when menu is open */
+    body.no-scroll {
+      overflow: hidden;
+    }
   </style>
 </head>
 <body class="font-sans text-brand-charcoal antialiased selection:bg-brand-aqua selection:text-white">
+
+  <!-- MOBILE MENU OVERLAY -->
+  <div class="mobile-menu-overlay" id="mobileMenuOverlay">
+    <div class="flex flex-col h-full">
+      <!-- Close Button -->
+      <div class="flex justify-end p-6">
+        <button id="closeMobileMenu" class="text-white p-2 hover:bg-white/10 rounded-lg transition-colors">
+          <i data-lucide="x" class="w-8 h-8"></i>
+        </button>
+      </div>
+      
+      <!-- Mobile Navigation Links -->
+      <nav class="flex-1 flex flex-col items-center justify-center px-6">
+        <div class="space-y-8 w-full max-w-sm">
+          <a href="#how-it-works" class="mobile-nav-link block text-2xl font-semibold text-white hover:text-brand-aqua transition-colors text-center py-3" data-section="how-it-works">
+            How It Works
+          </a>
+          <a href="#products" class="mobile-nav-link block text-2xl font-semibold text-white hover:text-brand-aqua transition-colors text-center py-3" data-section="products">
+            Products
+          </a>
+          <a href="#operations" class="mobile-nav-link block text-2xl font-semibold text-white hover:text-brand-aqua transition-colors text-center py-3" data-section="operations">
+            Logistics
+          </a>
+          <a href="#target_market" class="mobile-nav-link block text-2xl font-semibold text-white hover:text-brand-aqua transition-colors text-center py-3" data-section="target_market">
+            Who We Serve
+          </a>
+          <a href="#contact" class="mobile-nav-link block text-2xl font-semibold text-white hover:text-brand-aqua transition-colors text-center py-3" data-section="contact">
+            Contact
+          </a>
+          
+          <!-- Mobile CTA Button -->
+          <div class="pt-8 border-t border-white/20">
+            <a href="#contact" class="block bg-brand-coral hover:bg-orange-600 text-white px-8 py-4 rounded-full font-semibold shadow-lg text-center transition-all transform hover:-translate-y-0.5">
+              Partner With Us
+            </a>
+          </div>
+        </div>
+      </nav>
+      
+      <!-- Footer Info -->
+      <div class="p-6 text-center text-white/70 text-sm">
+        <p>Mazcons Limited &copy; 2023</p>
+        <p class="mt-2">Kingston, Jamaica</p>
+      </div>
+    </div>
+  </div>
 
   <!-- HEADER: Sticky Glass Navigation -->
   <header class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
@@ -95,7 +166,7 @@
       <div class="container mx-auto px-6 py-4 flex items-center justify-between">
         
         <!-- Logo Area -->
-        <a href="#" class="flex items-center gap-2 group">
+        <a href="#hero" class="flex items-center gap-2 group" id="logoLink">
           <div class="w-10 h-10 bg-brand-teal rounded-lg flex items-center justify-center text-white shadow-lg group-hover:scale-105 transition-transform">
             <i data-lucide="package" class="w-6 h-6"></i>
           </div>
@@ -104,10 +175,11 @@
 
         <!-- Desktop Navigation -->
         <nav class="hidden md:flex items-center gap-8">
-          <a href="#how-it-works" class="text-brand-charcoal hover:text-brand-teal font-medium transition-colors">How It Works</a>
-          <a href="#products" class="text-brand-charcoal hover:text-brand-teal font-medium transition-colors">Products</a>
-          <a href="#operations" class="text-brand-charcoal hover:text-brand-teal font-medium transition-colors">Logistics</a>
-          <a href="#contact" class="text-brand-charcoal hover:text-brand-teal font-medium transition-colors">Contact</a>
+          <a href="#how-it-works" class="nav-link text-brand-charcoal hover:text-brand-teal font-medium transition-colors" data-section="how-it-works">How It Works</a>
+          <a href="#products" class="nav-link text-brand-charcoal hover:text-brand-teal font-medium transition-colors" data-section="products">Products</a>
+          <a href="#operations" class="nav-link text-brand-charcoal hover:text-brand-teal font-medium transition-colors" data-section="operations">Logistics</a>
+          <a href="#target_market" class="nav-link text-brand-charcoal hover:text-brand-teal font-medium transition-colors" data-section="target_market">Who We Serve</a>
+          <a href="#contact" class="nav-link text-brand-charcoal hover:text-brand-teal font-medium transition-colors" data-section="contact">Contact</a>
         </nav>
 
         <!-- CTA Button -->
@@ -118,7 +190,7 @@
         </div>
 
         <!-- Mobile Menu Button -->
-        <button class="md:hidden text-brand-charcoal p-2">
+        <button id="mobileMenuButton" class="md:hidden text-brand-charcoal p-2 hover:bg-white/20 rounded-lg transition-colors">
           <i data-lucide="menu" class="w-6 h-6"></i>
         </button>
       </div>
@@ -876,6 +948,159 @@
       </div>
     </div>
   </footer>
+
+  <!-- JavaScript for Mobile Navigation -->
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+    
+    // DOM Elements
+    const mobileMenuButton = document.getElementById('mobileMenuButton');
+    const closeMobileMenu = document.getElementById('closeMobileMenu');
+    const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
+    const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const logoLink = document.getElementById('logoLink');
+    
+    // Toggle mobile menu
+    function toggleMobileMenu() {
+      mobileMenuOverlay.classList.toggle('active');
+      document.body.classList.toggle('no-scroll');
+      
+      // Update icons
+      if (mobileMenuOverlay.classList.contains('active')) {
+        // Menu is open, update the menu button icon to "x"
+        mobileMenuButton.innerHTML = '<i data-lucide="x" class="w-6 h-6"></i>';
+        lucide.createIcons();
+      } else {
+        // Menu is closed, update the menu button icon to "menu"
+        mobileMenuButton.innerHTML = '<i data-lucide="menu" class="w-6 h-6"></i>';
+        lucide.createIcons();
+      }
+    }
+    
+    // Close mobile menu
+    function closeMenu() {
+      mobileMenuOverlay.classList.remove('active');
+      document.body.classList.remove('no-scroll');
+      mobileMenuButton.innerHTML = '<i data-lucide="menu" class="w-6 h-6"></i>';
+      lucide.createIcons();
+    }
+    
+    // Smooth scroll to section
+    function smoothScrollToSection(sectionId) {
+      const section = document.querySelector(sectionId);
+      if (section) {
+        const headerHeight = document.querySelector('header').offsetHeight;
+        const sectionPosition = section.getBoundingClientRect().top;
+        const offsetPosition = sectionPosition + window.pageYOffset - headerHeight;
+        
+        window.scrollTo({
+          top: offsetPosition,
+          behavior: 'smooth'
+        });
+        
+        // Close mobile menu if open
+        if (mobileMenuOverlay.classList.contains('active')) {
+          closeMenu();
+        }
+      }
+    }
+    
+    // Event Listeners
+    mobileMenuButton.addEventListener('click', toggleMobileMenu);
+    closeMobileMenu.addEventListener('click', closeMenu);
+    
+    // Add click event to mobile navigation links
+    mobileNavLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const sectionId = link.getAttribute('href');
+        smoothScrollToSection(sectionId);
+      });
+    });
+    
+    // Add click event to desktop navigation links
+    navLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const sectionId = link.getAttribute('href');
+        smoothScrollToSection(sectionId);
+      });
+    });
+    
+    // Logo link scrolls to top
+    logoLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+      
+      // Close mobile menu if open
+      if (mobileMenuOverlay.classList.contains('active')) {
+        closeMenu();
+      }
+    });
+    
+    // Close menu when clicking outside on mobile
+    mobileMenuOverlay.addEventListener('click', (e) => {
+      if (e.target === mobileMenuOverlay) {
+        closeMenu();
+      }
+    });
+    
+    // Close menu on escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && mobileMenuOverlay.classList.contains('active')) {
+        closeMenu();
+      }
+    });
+    
+    // Update active nav link on scroll
+    function updateActiveNavLink() {
+      const sections = document.querySelectorAll('section[id]');
+      const scrollPosition = window.scrollY + 100;
+      
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop;
+        const sectionHeight = section.clientHeight;
+        const sectionId = section.getAttribute('id');
+        
+        if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
+          // Remove active class from all links
+          navLinks.forEach(link => link.classList.remove('active'));
+          mobileNavLinks.forEach(link => link.classList.remove('active'));
+          
+          // Add active class to current section link
+          const correspondingNavLink = document.querySelector(`.nav-link[href="#${sectionId}"]`);
+          const correspondingMobileLink = document.querySelector(`.mobile-nav-link[href="#${sectionId}"]`);
+          
+          if (correspondingNavLink) correspondingNavLink.classList.add('active');
+          if (correspondingMobileLink) correspondingMobileLink.classList.add('active');
+        }
+      });
+    }
+    
+    // Add active class styling to CSS
+    const style = document.createElement('style');
+    style.textContent = `
+      .nav-link.active {
+        color: #006D6F;
+        font-weight: 600;
+      }
+      .mobile-nav-link.active {
+        color: #2EC4B6;
+      }
+    `;
+    document.head.appendChild(style);
+    
+    // Listen for scroll events
+    window.addEventListener('scroll', updateActiveNavLink);
+    
+    // Initialize active link on page load
+    updateActiveNavLink();
+  </script>
 
 </body>
 </html>
